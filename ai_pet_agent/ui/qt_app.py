@@ -23,7 +23,9 @@ class QtRuntime:
         self.chat.message_sent.connect(self.handle_message)
         self.chat.settings_requested.connect(self.settings.show_near_pet)
         self.chat.profile_reset_requested.connect(self.handle_profile_reset)
+        self.chat.quit_requested.connect(QApplication.quit)
         self.settings.settings_changed.connect(self.pet.refresh_window_flags)
+        self.settings.quit_requested.connect(QApplication.quit)
         self.pet.moved.connect(self.chat.attach_to_pet)
         self.proactive_timer = QTimer()
         self.proactive_timer.setInterval(60_000)
@@ -51,7 +53,8 @@ class QtRuntime:
             self.pet.refresh_sprite()
 
     def handle_profile_reset(self) -> None:
-        self.controller.reset_profile()
+        self.controller.reset_all()
+        self.chat.clear_messages()
         self.pet.refresh_sprite()
         self.chat.refresh_status()
 

@@ -11,9 +11,9 @@ from ai_pet_agent.storage.database import Database
 
 
 class AppController:
-    def __init__(self) -> None:
-        self.db = Database()
-        self.tracker = EventTracker()
+    def __init__(self, db: Database | None = None, tracker: EventTracker | None = None) -> None:
+        self.db = db or Database()
+        self.tracker = tracker or EventTracker()
         self.conversation = ConversationManager(self.db)
         self.profile_manager = ProfileManager(self.db)
         self.proactive = ProactiveManager(self.db)
@@ -77,6 +77,10 @@ class AppController:
         self.is_hatched = False
         self.db.set_state("is_hatched", False)
         self.tracker.track(events.PROFILE_DELETED)
+
+    def reset_all(self) -> None:
+        self.reset_profile()
+        self.conversation.clear()
 
 
 class PetAgentApp:

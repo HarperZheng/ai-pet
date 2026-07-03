@@ -21,6 +21,7 @@ class ChatBubbleWindow(QWidget):
     message_sent = Signal(str)
     settings_requested = Signal()
     profile_reset_requested = Signal()
+    quit_requested = Signal()
 
     def __init__(self, controller: AppController) -> None:
         super().__init__()
@@ -57,10 +58,13 @@ class ChatBubbleWindow(QWidget):
         settings.clicked.connect(self.settings_requested.emit)
         reset = QPushButton("重置")
         reset.clicked.connect(self.profile_reset_requested.emit)
+        quit_button = QPushButton("退出")
+        quit_button.clicked.connect(self.quit_requested.emit)
         input_row.addWidget(self.input, 1)
         input_row.addWidget(send)
         input_row.addWidget(settings)
         input_row.addWidget(reset)
+        input_row.addWidget(quit_button)
         self.root.addLayout(input_row)
         self.setStyleSheet(STYLE)
         self.refresh_status()
@@ -103,6 +107,13 @@ class ChatBubbleWindow(QWidget):
         label.setObjectName("userMsg" if role == "user" else "aiMsg")
         self.messages_layout.insertWidget(self.messages_layout.count() - 1, label)
         self.scroll.verticalScrollBar().setValue(self.scroll.verticalScrollBar().maximum())
+
+    def clear_messages(self) -> None:
+        while self.messages_layout.count() > 1:
+            item = self.messages_layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
 
     def refresh_status(self) -> None:
         required = HATCH_CONFIG["required_rounds"]

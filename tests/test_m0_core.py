@@ -5,9 +5,11 @@ import unittest
 from pathlib import Path
 
 from ai_pet_agent.core.ai_client import MockAIClient
+from ai_pet_agent.core.app import AppController
 from ai_pet_agent.core.conversation_manager import ConversationManager
 from ai_pet_agent.core.profile_manager import ProfileManager
 from ai_pet_agent.core.proactive_manager import ProactiveManager
+from ai_pet_agent.analytics.tracker import EventTracker
 from ai_pet_agent.storage.database import Database
 
 
@@ -54,6 +56,25 @@ class M0CoreTests(unittest.TestCase):
         self.assertTrue(manager.can_send(settings))
         manager.record_sent()
         self.assertFalse(manager.can_send(settings))
+
+    def test_reset_all_returns_to_round_zero_and_unhatched_state(self) -> None:
+        db = self.make_db()
+        tracker = EventTracker(db.path.parent / "events.jsonl")
+        controller = AppController(db=db, tracker=tracker)
+
+        for index in range(6):
+            controller.send_user_message(f"帮我规划第{index}个任务")
+
+        self.assertEqual(controller.round_count, 6)
+        self.assertTrue(controller.is_hatched)
+        self.assertIsNotNone(controller.profile_manager.get_profile())
+
+        controller.reset_all()
+
+        self.assertEqual(controller.round_count, 0)
+        self.assertFalse(controller.is_hatched)
+        self.assertEqual(controller.conversation.messages, [])
+        self.assertIsNone(controller.profile_manager.get_profile())
 
 
 if __name__ == "__main__":

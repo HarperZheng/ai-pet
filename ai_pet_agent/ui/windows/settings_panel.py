@@ -19,6 +19,7 @@ from ai_pet_agent.core.app import AppController
 
 class SettingsPanel(QWidget):
     settings_changed = Signal()
+    quit_requested = Signal()
 
     def __init__(self, controller: AppController) -> None:
         super().__init__()
@@ -57,6 +58,9 @@ class SettingsPanel(QWidget):
         form.addRow("频率", freq)
         form.addRow("显示", always_on_top)
         form.addRow("启动", auto_start)
+        quit_button = QPushButton("退出应用")
+        quit_button.clicked.connect(self.quit_requested.emit)
+        form.addRow("应用", quit_button)
         return tab
 
     def _profile_tab(self) -> QWidget:
@@ -93,8 +97,7 @@ class SettingsPanel(QWidget):
         self.settings_changed.emit()
 
     def _delete_profile(self) -> None:
-        self.controller.reset_profile()
-        self.controller.conversation.clear()
+        self.controller.reset_all()
         self._refresh_profile_label()
         self.settings_changed.emit()
 
