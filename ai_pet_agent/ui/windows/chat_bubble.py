@@ -37,9 +37,6 @@ class ChatBubbleWindow(QWidget):
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        # 背景透明
-        # self.scroll.viewport().setStyleSheet("background: transparent;")
-
         self.messages_box = QWidget()
         self.messages_layout = QVBoxLayout(self.messages_box)
         self.messages_layout.addStretch()

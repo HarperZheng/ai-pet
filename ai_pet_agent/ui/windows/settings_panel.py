@@ -10,11 +10,13 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QVBoxLayout,
     QWidget,
+    QLineEdit,
 )
 
 from ai_pet_agent.analytics.tracker import EventTracker
 from ai_pet_agent.config.settings import WINDOW_CONFIG
 from ai_pet_agent.core.app import AppController
+from ai_pet_agent.config.settings import AI_CONFIG
 
 
 class SettingsPanel(QWidget):
@@ -54,7 +56,16 @@ class SettingsPanel(QWidget):
         freq.addItems(["high", "medium", "low", "off"])
         freq.setCurrentText(self.controller.settings.notification_frequency)
         freq.currentTextChanged.connect(lambda value: self._set("notification_frequency", value))
+        api_key = QLineEdit()
+        api_key.setEchoMode(QLineEdit.Password)
+        api_key.setPlaceholderText("请输入 Moonshot API Key")
+        # api_key.setText(self.controller.settings.api_key)
+        api_key.textChanged.connect(
+            lambda value: self._set_api_key(value)
+        )
+        
         form.addRow("主动聊天", proactive)
+        form.addRow("API Key", api_key)
         form.addRow("频率", freq)
         form.addRow("显示", always_on_top)
         form.addRow("启动", auto_start)
@@ -114,3 +125,18 @@ class SettingsPanel(QWidget):
             f"置信度：{profile.confidence:.0%}\n"
             f"更新：{profile.updated_at}"
         )
+
+    def _set_api_key(self, value: str):
+        value = value.strip()
+
+        # 更新运行时配置
+        AI_CONFIG["api_key"] = value
+
+        # 更新 KimiClient
+        self.controller.ai.api_key = value
+
+        # 保存配置（如果已有）
+        self.controller.settings.api_key = value
+        self.controller.save_settings()
+
+        self.settings_changed.emit()
