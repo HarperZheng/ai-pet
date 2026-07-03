@@ -29,13 +29,6 @@ class ConversationManager:
         message = Message("assistant", content.strip(), False)
         self.messages.append(message)
         self.db.save_message(message)
-
-        print(
-            "paired_user_valid =",
-            paired_user_valid,
-            "round=",
-            self.round_count,
-        )
         if paired_user_valid:
             self.round_count += 1
             self.db.set_state("round_count", self.round_count)

@@ -22,7 +22,10 @@ WINDOW_CONFIG = {
 }
 
 AI_CONFIG = {
-    "mock_mode": True,
+    "mock_mode": False,
+    "base_url": "https://api.moonshot.cn/v1/chat/completions",
+    "api_key": "sk-xxxxxx",
+    "model": "moonshot-v1-8k",
     "timeout": 30,
     "max_retries": 3,
 }

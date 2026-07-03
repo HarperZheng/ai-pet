@@ -37,6 +37,9 @@ class ChatBubbleWindow(QWidget):
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        # 背景透明
+        # self.scroll.viewport().setStyleSheet("background: transparent;")
+
         self.messages_box = QWidget()
         self.messages_layout = QVBoxLayout(self.messages_box)
         self.messages_layout.addStretch()
@@ -136,7 +139,8 @@ class ChatInput(QLineEdit):
 
 
 STYLE = """
-QWidget { font-family: "Microsoft YaHei", "Segoe UI"; font-size: 13px; color: #111827; }
+QWidget { background: transparent; font-family: "Microsoft YaHei", "Segoe UI"; font-size: 13px; color: #111827; }
+QScrollArea { background: transparent; }
 QLabel#statusBubble, QLabel#aiMsg, QLabel#userMsg, QLineEdit {
     background: rgba(255, 255, 255, 235);
     border: 2px solid #2447d8;
@@ -145,7 +149,7 @@ QLabel#statusBubble, QLabel#aiMsg, QLabel#userMsg, QLineEdit {
 }
 QLabel#userMsg { background: rgba(235, 242, 255, 240); margin-left: 48px; }
 QLabel#aiMsg { margin-right: 32px; }
-QScrollArea { background: transparent; }
+
 QPushButton {
     background: rgba(255, 255, 255, 238);
     border: 1px solid #2447d8;
