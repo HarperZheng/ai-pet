@@ -3,7 +3,7 @@ from __future__ import annotations
 from ai_pet_agent.analytics import events
 from ai_pet_agent.analytics.tracker import EventTracker
 from ai_pet_agent.config.settings import HATCH_CONFIG
-from ai_pet_agent.core.ai_client import MockAIClient
+from ai_pet_agent.core.ai_client import MockAIClient, KimiAIClient
 from ai_pet_agent.core.conversation_manager import ConversationManager
 from ai_pet_agent.core.profile_manager import ProfileManager
 from ai_pet_agent.core.proactive_manager import ProactiveManager
@@ -17,7 +17,7 @@ class AppController:
         self.conversation = ConversationManager(self.db)
         self.profile_manager = ProfileManager(self.db)
         self.proactive = ProactiveManager(self.db)
-        self.ai = MockAIClient()
+        self.ai = KimiAIClient()
         self.settings = self.db.load_settings()
         self.is_hatched = bool(self.db.get_state("is_hatched", False))
         self.tracker.track(events.APP_FIRST_OPEN)
@@ -38,7 +38,7 @@ class AppController:
             valid=user_msg.is_valid,
             round_bucket=min(self.round_count, HATCH_CONFIG["required_rounds"]),
         )
-        response = self.ai.send_message(content, self.round_count)
+        response = self.ai.send_message(content, self.round_count) 
         self.conversation.add_assistant_message(response.text, user_msg.is_valid and response.ok)
         self.tracker.track(events.CHAT_RESPONSE_SUCCESS, ok=response.ok)
         hatched_now = self.maybe_hatch()

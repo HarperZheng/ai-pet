@@ -1,12 +1,79 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
+import requests
 
 
 @dataclass(slots=True)
 class AIResponse:
     text: str
     ok: bool = True
+
+class KimiAIClient:
+
+    def __init__(self):
+        self.api_key = "sk-wTNrySDr7pdTGhHkccIR77WiV5dOCclAlTIJYSlo5GC8XRXI"
+        self.base_url = "https://api.moonshot.cn/v1/chat/completions"
+
+    def send_message(self, content: str, round_count: int) -> AIResponse:
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+
+        system_prompt = """
+你是一只Windows桌面AI宠物。
+
+要求：
+1. 回复自然、温暖、简洁。
+2. 不要超过120字。
+3. 主动关心用户。
+4. 记住自己是一只会成长的AI宠物。
+"""
+
+        body = {
+            "model": "moonshot-v1-8k",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": system_prompt
+                },
+                {
+                    "role": "user",
+                    "content": content
+                }
+            ],
+            "temperature": 0.8
+        }
+
+        try:
+
+            r = requests.post(
+                self.base_url,
+                headers=headers,
+                json=body,
+                timeout=60
+            )
+
+            r.raise_for_status()
+
+            result = r.json()
+
+            text = result["choices"][0]["message"]["content"]
+
+            return AIResponse(
+                text=text,
+                ok=True
+            )
+
+        except Exception as e:
+
+            return AIResponse(
+                text=f"网络开小差啦～({e})",
+                ok=False
+            )
 
 
 class MockAIClient:
